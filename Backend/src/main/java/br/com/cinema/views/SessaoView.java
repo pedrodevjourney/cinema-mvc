@@ -8,7 +8,9 @@ import br.com.cinema.model.Sala;
 import br.com.cinema.model.Sessao;
 import java.awt.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import javax.swing.*;
@@ -70,7 +72,7 @@ public class SessaoView extends JFrame {
         gbc.gridx = 0; gbc.gridy = 2;
         gbc.fill = GridBagConstraints.NONE;
         gbc.weightx = 0;
-        panelForm.add(new JLabel("Horário * (YYYY-MM-DDTHH:mm):"), gbc);
+        panelForm.add(new JLabel("Horário * (HH:mm):"), gbc);
         gbc.gridx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1.0;
@@ -178,13 +180,13 @@ public class SessaoView extends JFrame {
 
             LocalDateTime horario;
             try {
-                if (txtHorario.getText().length() == 16) {
-                    horario = LocalDateTime.parse(txtHorario.getText().trim(), DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
-                } else {
-                    horario = LocalDateTime.parse(txtHorario.getText().trim());
-                }
+                String horarioStr = txtHorario.getText().trim();
+                // Aceita apenas formato HH:mm
+                LocalTime time = LocalTime.parse(horarioStr, DateTimeFormatter.ofPattern("HH:mm"));
+                // Combina com a data atual
+                horario = LocalDateTime.of(LocalDate.now(), time);
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(this, "Formato de horário inválido! Use YYYY-MM-DDTHH:mm", "Erro", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Formato de horário inválido! Use HH:mm (ex: 08:00)", "Erro", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
@@ -242,7 +244,7 @@ public class SessaoView extends JFrame {
             }
 
             if (sessao.getHorario() != null) {
-                txtHorario.setText(sessao.getHorario().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")));
+                txtHorario.setText(sessao.getHorario().format(DateTimeFormatter.ofPattern("HH:mm")));
             }
             txtValorIngresso.setText(sessao.getValorIngresso() != null ? sessao.getValorIngresso().toString() : "");
         }
@@ -306,7 +308,7 @@ public class SessaoView extends JFrame {
                     sessao.getIdSessao(),
                     nomeFilme,
                     nomeSala,
-                    sessao.getHorario() != null ? sessao.getHorario().toString() : "",
+                    sessao.getHorario() != null ? sessao.getHorario().format(DateTimeFormatter.ofPattern("HH:mm")) : "",
                     sessao.getValorIngresso()
                 };
                 tableModel.addRow(row);

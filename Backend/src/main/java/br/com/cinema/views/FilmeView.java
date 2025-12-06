@@ -2,12 +2,11 @@ package br.com.cinema.views;
 
 import br.com.cinema.controller.FilmeController;
 import br.com.cinema.model.Filme;
-
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
 import java.util.List;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class FilmeView extends JFrame {
     private FilmeController controller;
@@ -219,6 +218,41 @@ public class FilmeView extends JFrame {
             return;
         }
 
+        Integer id = (Integer) tableModel.getValueAt(linhaSelecionada, 0);
+
+        // Verifica se há sessões relacionadas
+        int numSessoes = controller.countSessoesRelacionadas(id);
+
+        if (numSessoes > 0) {
+            // Se houver sessões, pergunta se quer deletar em cascata
+            String mensagem = "Este filme possui " + numSessoes + " sessão(ões) associada(s).\n\n" +
+                    "Deseja excluir o filme e todas as sessões relacionadas?\n\n" +
+                    "ATENÇÃO: Esta ação não pode ser desfeita!";
+
+            int confirmacao = JOptionPane.showConfirmDialog(this,
+                mensagem,
+                "Confirmar Exclusão em Cascata",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
+            if (confirmacao == JOptionPane.YES_OPTION) {
+                try {
+                    controller.deleteCascade(id);
+                    JOptionPane.showMessageDialog(this,
+                        "Filme e " + numSessoes + " sessão(ões) excluída(s) com sucesso!",
+                        "Sucesso",
+                        JOptionPane.INFORMATION_MESSAGE);
+                    carregarTabela();
+                    limpar();
+                } catch (Exception e) {
+                    JOptionPane.showMessageDialog(this,
+                        "Erro ao excluir: " + e.getMessage(),
+                        "Erro",
+                        JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        } else {
+            // Se não houver sessões, deleta normalmente
         int confirmacao = JOptionPane.showConfirmDialog(this,
             "Tem certeza que deseja excluir este filme?",
             "Confirmar Exclusão",
@@ -226,13 +260,13 @@ public class FilmeView extends JFrame {
 
         if (confirmacao == JOptionPane.YES_OPTION) {
             try {
-                Integer id = (Integer) tableModel.getValueAt(linhaSelecionada, 0);
                 controller.delete(id);
                 JOptionPane.showMessageDialog(this, "Filme excluído com sucesso!");
                 carregarTabela();
                 limpar();
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this, "Erro: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+                }
             }
         }
     }
